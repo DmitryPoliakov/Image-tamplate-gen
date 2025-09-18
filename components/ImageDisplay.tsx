@@ -1,85 +1,144 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Button from './Button';
 import Loader from './Loader';
 
 interface ImageDisplayProps {
   generatedImage: string;
-  isRetouching: boolean;
   onReset: () => void;
   onRetouch: (prompt: string) => void;
+  isRetouching: boolean;
+  onRevertToOriginal: () => void;
 }
 
-const RETOUCH_OPTIONS = [
-  {
-    name: 'Добавить зернистость',
-    prompt: 'Apply a subtle, realistic film grain effect to this image. Do not change the content, colors, or composition of the image in any other way.',
-  },
-  {
-    name: 'Эффект сепии',
-    prompt: 'Apply a classic sepia tone filter to this image. Do not change the subjects, composition, or geometry.',
-  },
-  {
-    name: 'Винтажный фильтр',
-    prompt: 'Give this image a faded, vintage photograph look, slightly desaturating the colors and adding a warm tint. Do not alter the subjects or the composition.',
-  },
-  {
-    name: 'Черно-белое',
-    prompt: 'Convert this image to a high-contrast black and white photograph. Preserve all details. Do not change the composition or subjects.',
-  },
-  {
-    name: 'Повысить контраст',
-    prompt: 'Increase the contrast of this image to make the colors pop and the details sharper. Do not change the subjects or the overall composition.',
-  },
-  {
-    name: 'Кинематографичность',
-    prompt: 'Apply cinematic color grading to this image, with teal and orange tones, to give it a movie-like feel. Do not change the image content or composition.',
-  },
-];
+const ImageDisplay: React.FC<ImageDisplayProps> = ({
+  generatedImage,
+  onReset,
+  onRetouch,
+  isRetouching,
+  onRevertToOriginal,
+}) => {
+  const [retouchPrompt, setRetouchPrompt] = useState('');
 
-const ImageDisplay: React.FC<ImageDisplayProps> = ({ generatedImage, onReset, onRetouch, isRetouching }) => {
+  const handleRetouchClick = () => {
+    if (retouchPrompt.trim()) {
+      onRetouch(retouchPrompt);
+    } else {
+      alert("Пожалуйста, введите инструкцию для ретуши.");
+    }
+  };
+
+  const handleDownload = () => {
+    const link = document.createElement('a');
+    link.href = generatedImage;
+    link.download = 'generated-image.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
-    <div className="w-full mt-8 text-center p-6 bg-gray-800 rounded-lg shadow-xl">
-      <h2 className="text-2xl font-bold mb-4 text-purple-300">Ваше новое изображение!</h2>
-      <div className="relative w-full max-w-lg mx-auto mb-6 aspect-square rounded-lg overflow-hidden shadow-lg">
-        {isRetouching && <Loader />}
-        <img
-          src={generatedImage}
-          alt="Generated result"
-          className={`w-full h-full object-contain transition-opacity duration-300 ${isRetouching ? 'opacity-30' : 'opacity-100'}`}
-        />
-      </div>
-      
-      {/* Retouch Section */}
-      <div className="w-full max-w-2xl mx-auto border-t border-gray-700 pt-6 my-6">
-        <h3 className="text-xl font-semibold mb-4 text-purple-300">Финальная ретушь</h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {RETOUCH_OPTIONS.map((option) => (
-            <Button
-              key={option.name}
-              variant="secondary"
-              onClick={() => onRetouch(option.prompt)}
-              disabled={isRetouching}
-              className="!py-2"
-            >
-              {option.name}
-            </Button>
-          ))}
+    <div className="max-w-4xl mx-auto p-8 bg-gray-800 bg-opacity-50 rounded-lg shadow-2xl">
+      <div className="grid md:grid-cols-2 gap-8 items-center">
+        {/* Image */}
+        <div className="relative w-full aspect-square rounded-lg overflow-hidden shadow-lg">
+          <img src={generatedImage} alt="Сгенерированное изображение" className="w-full h-full object-cover" />
+          {isRetouching && <Loader />}
         </div>
-      </div>
 
-      <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
-        <a
-          href={generatedImage}
-          download="generated-image.png"
-          className="w-full max-w-xs"
-        >
-          <Button variant="primary">
-            Скачать
-          </Button>
-        </a>
-        <Button variant="secondary" onClick={onReset} className="w-full max-w-xs">
-          Начать заново
-        </Button>
+        {/* Controls */}
+        <div className="flex flex-col space-y-6">
+          <h2 className="text-2xl font-bold text-center text-purple-300">Вот ваше изображение!</h2>
+
+          {/* Retouch Section */}
+          <div className="space-y-3">
+            <h3 className="text-lg font-semibold text-gray-200">Улучшить изображение:</h3>
+            <textarea
+              value={retouchPrompt}
+              onChange={(e) => setRetouchPrompt(e.target.value)}
+              placeholder="e.g. Сделайте волосы рыжими, добавьте улыбку..."
+              className="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-2.5 focus:ring-purple-500 focus:border-purple-500 transition"
+              rows={3}
+              disabled={isRetouching}
+            />
+            <Button onClick={handleRetouchClick} disabled={isRetouching || !retouchPrompt.trim()}>
+              {isRetouching ? 'Улучшение...' : 'Улучшить'}
+            </Button>
+          </div>
+
+          {/* Mood Change Section */}
+          <div className="space-y-3">
+            <h3 className="text-lg font-semibold text-gray-200">Смена настроения:</h3>
+            <div className="grid grid-cols-3 gap-3">
+              <Button 
+                variant="secondary" 
+                className="!w-full !py-2 text-sm" 
+                disabled={isRetouching}
+                onClick={() => onRetouch("Using the existing person, make them have a genuine, happy smile. Do not change their identity, clothes, or the background.")}
+              >
+                Улыбка
+              </Button>
+              <Button 
+                variant="secondary" 
+                className="!w-full !py-2 text-sm"
+                disabled={isRetouching}
+                onClick={() => onRetouch("Using the existing person, give them a realistic angry expression, like frowning and tense facial muscles. Do not change their identity, clothes, or the background.")}
+              >
+                Злоба
+              </Button>
+              <Button 
+                variant="secondary" 
+                className="!w-full !py-2 text-sm"
+                disabled={isRetouching}
+                onClick={() => onRetouch("Using the existing person, make them look sad and upset, with a sorrowful expression. Do not change their identity, clothes, or the background.")}
+              >
+                Расстройство
+              </Button>
+            </div>
+             <Button 
+                variant="secondary" 
+                className="!w-full !py-2 text-sm mt-3" 
+                disabled={isRetouching}
+                onClick={onRevertToOriginal}
+              >
+                Вернуть к оригиналу
+              </Button>
+          </div>
+
+          {/* Pose Change Section */}
+          <div className="space-y-3">
+            <h3 className="text-lg font-semibold text-gray-200">Смена позы:</h3>
+            <div className="grid grid-cols-3 gap-3">
+               <Button variant="secondary" className="!w-full !py-2 text-sm" disabled={isRetouching} onClick={() => onRetouch("Change the person's pose to sitting. Do not change their identity, clothes, or the background.")}>
+                Сидя
+              </Button>
+              <Button variant="secondary" className="!w-full !py-2 text-sm" disabled={isRetouching} onClick={() => onRetouch("Change the person's pose to standing. Do not change their identity, clothes, or the background.")}>
+                Стоя
+              </Button>
+              <Button variant="secondary" className="!w-full !py-2 text-sm" disabled={isRetouching} onClick={() => onRetouch("Change the camera view to show the person from behind. Do not change their identity, clothes, or the background.")}>
+                Сзади
+              </Button>
+              <Button variant="secondary" className="!w-full !py-2 text-sm" disabled={isRetouching} onClick={() => onRetouch("Change the camera angle to be from above, looking down at the person. Do not change their identity, clothes, or the background.")}>
+                Сверху
+              </Button>
+              <Button variant="secondary" className="!w-full !py-2 text-sm" disabled={isRetouching} onClick={() => onRetouch("Change the camera angle to be from below, looking up at the person. Do not change their identity, clothes, or the background.")}>
+                Снизу
+              </Button>
+            </div>
+          </div>
+
+
+          <div className="border-t border-gray-700 pt-6 space-y-4">
+             {/* Download Button */}
+            <Button onClick={handleDownload} variant="primary">
+              Скачать
+            </Button>
+            
+            {/* Reset Button */}
+            <Button onClick={onReset} variant="secondary">
+              Начать сначала
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );

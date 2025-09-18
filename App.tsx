@@ -14,70 +14,91 @@ const INITIAL_TEMPLATES: Template[] = [
       id: 'male-1',
       category: 'Мужские',
       title: 'Астронавт',
-      prompt: 'Place the person in a realistic astronaut suit, floating in space with Earth in the background. Match the lighting to the space environment.',
+      prompt: 'Change the person\'s clothing into a realistic astronaut suit.',
       previewImage: 'https://images.pexels.com/photos/1274260/pexels-photo-1274260.jpeg?auto=compress&cs=tinysrgb&w=600',
     },
     {
       id: 'male-2',
       category: 'Мужские',
       title: 'Бизнесмен',
-      prompt: 'Place the person in a sharp, modern business suit, standing in a high-tech office with a city view. Ensure the portrait is professional.',
+      prompt: 'Replace the person\'s current clothes with a sharp, modern business suit.',
       previewImage: 'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=600',
     },
     {
       id: 'female-1',
       category: 'Женские',
       title: 'Королева',
-      prompt: 'Transform the person into a regal queen, wearing an ornate crown and a beautiful gown, sitting on a throne in a fantasy castle hall.',
+      prompt: 'Change the person\'s clothing into an elegant, regal gown.',
       previewImage: 'https://images.pexels.com/photos/1674752/pexels-photo-1674752.jpeg?auto=compress&cs=tinysrgb&w=600',
     },
     {
       id: 'female-2',
       category: 'Женские',
       title: 'Ученая',
-      prompt: 'Place the person in a modern science lab, wearing a lab coat and safety goggles, holding a beaker with a colorful liquid. The background should be filled with scientific equipment.',
+      prompt: 'Dress the person in a white lab coat.',
       previewImage: 'https://images.pexels.com/photos/3861958/pexels-photo-3861958.jpeg?auto=compress&cs=tinysrgb&w=600',
     },
     {
       id: 'female-3',
       category: 'Женские',
       title: 'Воительница',
-      prompt: 'Transform the person into a fantasy warrior, clad in ornate leather armor and holding a glowing sword. Place her in a dramatic, rocky landscape at dusk.',
+      prompt: 'Replace the current clothing with detailed, fantasy-style leather armor.',
       previewImage: 'https://images.pexels.com/photos/1129413/pexels-photo-1129413.jpeg?auto=compress&cs=tinysrgb&w=600',
     },
     {
       id: 'female-4',
       category: 'Женские',
       title: 'Киберпанк',
-      prompt: 'Place the person in a neon-lit cyberpunk city alley. Give her futuristic clothing, cybernetic enhancements, and have her interacting with a holographic interface.',
+      prompt: 'Add subtle cybernetic implants to the person\'s face in a cyberpunk style.',
       previewImage: 'https://images.pexels.com/photos/7319106/pexels-photo-7319106.jpeg?auto=compress&cs=tinysrgb&w=600',
     },
     {
       id: 'female-5',
       category: 'Женские',
       title: 'Пляжный образ',
-      prompt: 'Place the person on a beautiful tropical beach at sunset. She should be wearing a long, flowing sundress. The lighting should be warm and golden, reflecting off the water.',
+      prompt: 'Change the background to a beautiful tropical beach at sunset.',
       previewImage: 'https://images.pexels.com/photos/1321909/pexels-photo-1321909.jpeg?auto=compress&cs=tinysrgb&w=600',
+    },
+     {
+      id: 'female-6',
+      category: 'Женские',
+      title: 'Арт-студия',
+      prompt: 'Change the background to a bright art studio filled with canvases and paint.',
+      previewImage: 'https://images.pexels.com/photos/716276/pexels-photo-716276.jpeg?auto=compress&cs=tinysrgb&w=600',
+    },
+    {
+      id: 'female-7',
+      category: 'Женские',
+      title: 'Неоновый портрет',
+      prompt: 'Add vibrant neon colored light reflections to the person\'s face and clothes.',
+      previewImage: 'https://images.pexels.com/photos/2110951/pexels-photo-2110951.jpeg?auto=compress&cs=tinysrgb&w=600',
+    },
+    {
+      id: 'female-8',
+      category: 'Женские',
+      title: 'Сказочный лес',
+      prompt: 'Change the background to a magical, enchanted forest.',
+      previewImage: 'https://images.pexels.com/photos/1528640/pexels-photo-1528640.jpeg?auto=compress&cs=tinysrgb&w=600',
     },
     {
         id: 'fantasy-1',
         category: 'Фэнтези',
         title: 'Эльф',
-        prompt: 'Transform the person into a fantasy elf with pointed ears and ethereal features, standing in an enchanted forest with glowing mushrooms and ancient trees.',
+        prompt: 'Carefully edit the person\'s ears to be pointed, like an elf.',
         previewImage: 'https://images.pexels.com/photos/1039886/pexels-photo-1039886.jpeg?auto=compress&cs=tinysrgb&w=600',
     },
     {
         id: 'professional-1',
         category: 'Профессиональные',
         title: 'Доктор',
-        prompt: 'Place the person in a doctor\'s uniform with a stethoscope, standing in a bright and modern hospital room.',
+        prompt: 'Dress the person in a doctor\'s white coat.',
         previewImage: 'https://images.pexels.com/photos/40568/medical-appointment-doctor-healthcare-40568.jpeg?auto=compress&cs=tinysrgb&w=600',
     },
     {
         id: 'animal-1',
         category: 'Животные',
         title: 'С собакой',
-        prompt: 'Place the person sitting on a park bench next to a friendly golden retriever. The scene should be a sunny day in a beautiful park.',
+        prompt: 'Add a friendly golden retriever sitting next to the person.',
         previewImage: 'https://images.pexels.com/photos/406014/pexels-photo-406014.jpeg?auto=compress&cs=tinysrgb&w=600',
     }
 ];
@@ -86,6 +107,7 @@ const App: React.FC = () => {
   const [userImage, setUserImage] = useState<File | null>(null);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [originalGeneratedImage, setOriginalGeneratedImage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRetouching, setIsRetouching] = useState(false);
 
@@ -126,11 +148,17 @@ const App: React.FC = () => {
       return;
     }
 
+    // Add instruction for natural skin texture to every prompt.
+    const naturalnessPromptSuffix = " Ensure the person's face is rendered with photorealistic detail, including natural skin texture and pores. Avoid a plastic or overly airbrushed appearance.";
+    const finalPrompt = template.prompt + naturalnessPromptSuffix;
+
     setIsLoading(true);
     setGeneratedImage(null);
-    const result = await generateImageFromTemplate(userImage, template.prompt);
+    setOriginalGeneratedImage(null);
+    const result = await generateImageFromTemplate(userImage, finalPrompt);
     if (result) {
       setGeneratedImage(result);
+      setOriginalGeneratedImage(result);
     }
     setIsLoading(false);
   };
@@ -139,6 +167,7 @@ const App: React.FC = () => {
     setUserImage(null);
     setSelectedTemplate(null);
     setGeneratedImage(null);
+    setOriginalGeneratedImage(null);
   };
 
   const handleRetouch = async (prompt: string) => {
@@ -149,6 +178,12 @@ const App: React.FC = () => {
       setGeneratedImage(result);
     }
     setIsRetouching(false);
+  };
+  
+  const handleRevertToOriginal = () => {
+    if (originalGeneratedImage) {
+        setGeneratedImage(originalGeneratedImage);
+    }
   };
 
   const handleSaveTemplate = (templateData: Omit<Template, 'id' | 'editable'> & { id?: string }) => {
@@ -195,6 +230,7 @@ const App: React.FC = () => {
             onReset={handleReset}
             onRetouch={handleRetouch}
             isRetouching={isRetouching}
+            onRevertToOriginal={handleRevertToOriginal}
           />
         ) : (
           <div className="relative max-w-4xl mx-auto p-8 bg-gray-800 bg-opacity-50 rounded-lg shadow-2xl space-y-8">
