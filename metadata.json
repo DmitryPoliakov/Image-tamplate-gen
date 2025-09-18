@@ -1,0 +1,5 @@
+{
+  "name": "AI Image Template Generator",
+  "description": "An application that allows users to upload their photo, select a template, and generate a new image with the template applied using AI.",
+  "requestFramePermissions": []
+}
